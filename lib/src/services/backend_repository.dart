@@ -58,6 +58,12 @@ abstract class BackendRepository {
     required String password,
   });
 
+  Future<void> register({
+    required BackendSettings settings,
+    required String username,
+    required String password,
+  });
+
   Future<DashboardData> loadDashboard({
     required BackendSettings settings,
     AuthSession? session,
@@ -107,8 +113,28 @@ class DefaultBackendRepository implements BackendRepository {
       token: token,
       role: (json['role'] as String?)?.trim().isNotEmpty == true
           ? json['role'] as String
-          : 'viewer',
+          : 'user',
     );
+  }
+
+  @override
+  Future<void> register({
+    required BackendSettings settings,
+    required String username,
+    required String password,
+  }) async {
+    final uri = Uri.parse('${settings.normalizedBaseUrl}/api/auth/register');
+    final response = await _client.post(
+      uri,
+      headers: const {'Content-Type': 'application/json'},
+      body: jsonEncode({'username': username, 'password': password}),
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final message =
+          _extractMessage(response.body) ?? 'Unable to create your account.';
+      throw BackendException(message);
+    }
   }
 
   @override

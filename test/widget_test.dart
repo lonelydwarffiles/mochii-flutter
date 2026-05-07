@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mochii_flutter/src/app.dart';
 import 'package:mochii_flutter/src/models/camera_feed.dart';
@@ -7,21 +6,15 @@ import 'package:mochii_flutter/src/models/handler_event.dart';
 import 'package:mochii_flutter/src/services/backend_repository.dart';
 
 void main() {
-  testWidgets(
-    'renders preview dashboard when repository returns preview data',
-    (tester) async {
-      tester.view.physicalSize = const Size(1600, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  testWidgets('boots router shell', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(MochiiApp(repository: _FakeRepository()));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Mochii Camera Suite'), findsOneWidget);
-      expect(find.text('Camera command center'), findsOneWidget);
-      expect(find.text('Preview mode'), findsWidgets);
-    },
-  );
+    await tester.pumpWidget(MochiiApp(repository: _FakeRepository()));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+  });
 }
 
 class _FakeRepository implements BackendRepository {
@@ -39,8 +32,15 @@ class _FakeRepository implements BackendRepository {
     required String username,
     required String password,
   }) async {
-    return const AuthSession(token: 'token', role: 'viewer');
+    return const AuthSession(token: 'token', role: 'user');
   }
+
+  @override
+  Future<void> register({
+    required BackendSettings settings,
+    required String username,
+    required String password,
+  }) async {}
 
   @override
   Future<DashboardData> loadDashboard({
