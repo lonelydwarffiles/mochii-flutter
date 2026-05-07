@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mochii_flutter/src/app.dart';
 import 'package:mochii_flutter/src/models/camera_feed.dart';
@@ -7,21 +6,21 @@ import 'package:mochii_flutter/src/models/handler_event.dart';
 import 'package:mochii_flutter/src/services/backend_repository.dart';
 
 void main() {
-  testWidgets(
-    'renders preview dashboard when repository returns preview data',
-    (tester) async {
-      tester.view.physicalSize = const Size(1600, 1200);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+  testWidgets('renders unauthenticated dashboard sections', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(MochiiApp(repository: _FakeRepository()));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      MochiiApp(repository: _FakeRepository(), restoreSessionOnStartup: false),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Mochii Camera Suite'), findsOneWidget);
-      expect(find.text('Camera command center'), findsOneWidget);
-      expect(find.text('Preview mode'), findsWidgets);
-    },
-  );
+    expect(find.textContaining('Dashboard'), findsOneWidget);
+    expect(find.text('Ask a question'), findsOneWidget);
+    expect(find.text('Store links'), findsOneWidget);
+    expect(find.text('Drool log'), findsOneWidget);
+  });
 }
 
 class _FakeRepository implements BackendRepository {
@@ -39,8 +38,15 @@ class _FakeRepository implements BackendRepository {
     required String username,
     required String password,
   }) async {
-    return const AuthSession(token: 'token', role: 'viewer');
+    return const AuthSession(token: 'token', role: 'user');
   }
+
+  @override
+  Future<void> register({
+    required BackendSettings settings,
+    required String username,
+    required String password,
+  }) async {}
 
   @override
   Future<DashboardData> loadDashboard({
