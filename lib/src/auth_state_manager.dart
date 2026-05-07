@@ -21,6 +21,7 @@ extension UserRoleX on UserRole {
       'admin' => UserRole.admin,
       'handler' => UserRole.handler,
       'paid_user' => UserRole.paidUser,
+      'viewer' => UserRole.user,
       'user' => UserRole.user,
       _ => UserRole.unauthenticated,
     };
@@ -31,6 +32,7 @@ class AuthStateManager extends ChangeNotifier {
   AuthStateManager({
     required this.repository,
     required this.settings,
+    bool initializeWithoutRestore = false,
     FlutterSecureStorage? secureStorage,
   }) : _secureStorage =
            secureStorage ??
@@ -43,7 +45,8 @@ class AuthStateManager extends ChangeNotifier {
                dbName: 'mochii_auth',
                publicKey: 'mochii_jwt_key',
              ),
-           );
+           ),
+       _initialized = initializeWithoutRestore;
 
   final BackendRepository repository;
   final BackendSettings settings;
@@ -52,7 +55,7 @@ class AuthStateManager extends ChangeNotifier {
   String? _token;
   UserRole _role = UserRole.unauthenticated;
   DateTime? _expiresAt;
-  bool _initialized = false;
+  bool _initialized;
 
   static const _tokenStorageKey = 'mochii.jwt';
 

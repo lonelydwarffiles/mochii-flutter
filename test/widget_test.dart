@@ -6,14 +6,20 @@ import 'package:mochii_flutter/src/models/handler_event.dart';
 import 'package:mochii_flutter/src/services/backend_repository.dart';
 
 void main() {
-  testWidgets('boots router shell', (tester) async {
+  testWidgets('renders unauthenticated dashboard sections', (tester) async {
     tester.view.physicalSize = const Size(1600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(MochiiApp(repository: _FakeRepository()));
-    await tester.pump(const Duration(milliseconds: 200));
-    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    await tester.pumpWidget(
+      MochiiApp(repository: _FakeRepository(), restoreSessionOnStartup: false),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.textContaining('Dashboard'), findsOneWidget);
+    expect(find.text('Ask a question'), findsOneWidget);
+    expect(find.text('Store links'), findsOneWidget);
+    expect(find.text('Drool log'), findsOneWidget);
   });
 }
 

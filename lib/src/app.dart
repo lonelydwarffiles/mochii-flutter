@@ -8,10 +8,14 @@ import 'services/backend_repository.dart';
 import 'widgets/camera_stream_surface.dart';
 
 class MochiiApp extends StatelessWidget {
-  MochiiApp({super.key, BackendRepository? repository})
-    : repository = repository ?? DefaultBackendRepository();
+  MochiiApp({
+    super.key,
+    BackendRepository? repository,
+    this.restoreSessionOnStartup = true,
+  }) : repository = repository ?? DefaultBackendRepository();
 
   final BackendRepository repository;
+  final bool restoreSessionOnStartup;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +31,17 @@ class MochiiApp extends StatelessWidget {
         Provider<BackendRepository>.value(value: repository),
         Provider<BackendSettings>.value(value: settings),
         ChangeNotifierProvider<AuthStateManager>(
-          create: (_) =>
-              AuthStateManager(repository: repository, settings: settings)
-                ..restoreSession(),
+          create: (_) {
+            final manager = AuthStateManager(
+              repository: repository,
+              settings: settings,
+              initializeWithoutRestore: !restoreSessionOnStartup,
+            );
+            if (restoreSessionOnStartup) {
+              manager.restoreSession();
+            }
+            return manager;
+          },
         ),
       ],
       child: const _RouterApp(),
