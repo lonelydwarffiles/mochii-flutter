@@ -86,7 +86,8 @@ class AuthStateManager extends ChangeNotifier {
     }
 
     if (isExpired) {
-      await signOut();
+      await _secureStorage.delete(key: _tokenStorageKey);
+      _clearState();
     }
 
     _initialized = true;

@@ -113,7 +113,7 @@ class DefaultBackendRepository implements BackendRepository {
       token: token,
       role: (json['role'] as String?)?.trim().isNotEmpty == true
           ? json['role'] as String
-          : 'user',
+          : 'viewer',
     );
   }
 
